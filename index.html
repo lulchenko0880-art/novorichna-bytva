@@ -282,13 +282,13 @@ function engine(out,ev,auto){
  const G={ph:'lobby',seq:0,dur:0,end:0,fin:0,pz:0,auto,len:4,d:{},pl:[],used:new Set(),done:new Set(),ban:new Set(),r:0,all:null,dbl:0,tm:0,o:{n:0,art:1,live:1,duel:1},T:null,cap:[],sc:[],si:-1,need:null};let next=null,bots=[],last=Date.now();
  const P=id=>G.pl.find(p=>p.id==id),act=()=>G.pl.filter(p=>p.bot||p.on);
  const pub=()=>({ph:G.ph,seq:G.seq,dur:G.dur,left:Math.max(0,G.end-Date.now()),pz:G.pz,g:{r:G.r,qn:G.qn||0,fq:G.fq||0,len:G.len,tm:G.tm,o:G.o,sc:G.sc,si:G.si},T:G.T,cap:G.cap,d:G.d,pl:G.pl.map(p=>({id:p.id,n:p.n,a:p.a,s:p.s,st:p.st,on:p.bot||p.on,b:p.bot,k:p.sk,t:p.t,x:p.x,dn:G.done.has(p.id)}))});
- let sq=0,echo=0,box=[],boxAt=0;const send=()=>{sq=0;out(pub())},soon=()=>{sq=sq||Date.now()+350};
+ let sq=0,echo=[],box=[],boxAt=0;const send=()=>{sq=0;out(pub())},soon=()=>{sq=sq||Date.now()+350};
  const adv=()=>{const f=next;next=null;f&&f()};
- const tk=beat(()=>{const n=Date.now(),dt=n-last;last=n;if(sq&&n>=sq)send();if(echo&&n>=echo){echo=0;send()}if(box.length&&n>=boxAt){boxAt=n+650;const L=box.splice(0,5).filter(id=>G.pt&&G.pt[id]);if(L.length)ev({e:'dr',l:L.map(id=>[id,G.pt[id]])})}if(G.pz){G.end+=dt;if(G.fin)G.fin+=dt;bots.forEach(b=>b.at+=dt);return}
+ const tk=beat(()=>{const n=Date.now(),dt=n-last;last=n;if(sq&&n>=sq)send();if(echo.length&&n>=echo[0]){echo.shift();send()}if(box.length&&n>=boxAt){boxAt=n+650;const L=box.splice(0,5).filter(id=>G.pt&&G.pt[id]);if(L.length)ev({e:'dr',l:L.map(id=>[id,G.pt[id]])})}if(G.pz){G.end+=dt;if(G.fin)G.fin+=dt;bots.forEach(b=>b.at+=dt);return}
   const due=bots.filter(b=>b.at<=n);bots=bots.filter(b=>b.at>n);due.forEach(b=>b.f());
   if(next&&((G.fin&&n>=G.fin)||(G.dur&&n>=G.end+(['ask','sort','link','catch','split','paint','gal','duel'].includes(G.ph)?900:0))))adv()},120);
  // man: без автопілота цей екран чекає на кнопку «Далі»
- function go(ph,dur,d,nx,man){if(man&&!G.auto)dur=0;bots=[];G.ph=ph;G.dur=dur;G.end=Date.now()+dur;G.fin=0;G.pz=0;G.d=d;G.seq++;G.done=new Set();next=nx;if(!['power','dpick','dbet'].includes(ph))G.need=null;send();echo=Date.now()+900;
+ function go(ph,dur,d,nx,man){if(man&&!G.auto)dur=0;bots=[];G.ph=ph;G.dur=dur;G.end=Date.now()+dur;G.fin=0;G.pz=0;G.d=d;G.seq++;G.done=new Set();next=nx;if(!['power','dpick','dbet'].includes(ph))G.need=null;send();echo=[700,1700,2800].map(x=>Date.now()+x);
   for(const p of G.pl)if(p.bot){const at=(f,a,b)=>bots.push({f,at:Date.now()+a+Math.random()*(b-a)});
    if(G.T)tbots(ph,dur,d,p,at);
    if(ph=='power'&&G.T){if(d.of[p.id])at(()=>{const k=d.of[p.id][rnd(3)],L=teams().filter(t=>t!=p.t);inp(p.id,{k:'p',p:k,to:L[rnd(L.length)]})},1500,6000)}else if(ph=='power')at(()=>{const k=d.of[p.id][rnd(3)],t=shuf(G.pl.filter(x=>x!=p))[0];inp(p.id,{k:'p',p:k,to:t&&t.id})},1000,4000);
